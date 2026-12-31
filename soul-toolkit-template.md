@@ -20,8 +20,10 @@ that points here; this file says what the reminder means.
 
 ## Notes
 
-- Keep the item count the same as `plugins.entries.session-starter.settings.items` in
-  `config.yaml` (default 9). The reminder text fills `{items}` from that setting.
+- The plugin counts the numbered items in this block (from the `Session Start Toolkit` heading to
+  the next heading) and fills `{items}` in the reminder with that count. Edit the list and the
+  reminder follows on the next new session. The `items` config setting is only a fallback for
+  when no block is found.
 - The toolkit is locked on purpose: the plugin reminds the agent to run it, and the agent must not
   edit or skip these steps without your approval.
 - Items that need tools you do not have: replace them or drop them. A toolkit item the agent

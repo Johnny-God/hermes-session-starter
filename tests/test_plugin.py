@@ -23,6 +23,7 @@ def load_plugin(row=("desktop", 0)):
     mod._session_row = lambda sid: row
     mod._routing_key = lambda sid: f"key:{sid}"
     mod._log_line = lambda text: None
+    mod._default_toolkit_file = lambda: Path("/nonexistent/SOUL.md")
     return mod
 
 
@@ -119,10 +120,43 @@ def test_refused_injection_logged_not_raised():
     print("ok  refused_injection_logged_not_raised")
 
 
+def test_toolkit_block_count_and_fallback():
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        soul = Path(td) / "SOUL.md"
+        soul.write_text(
+            "# Rules\n\n# Session Start Toolkit (locked)\n"
+            "Run these every session.\n\n"
+            "1. Load rules\n2. Recall memory\n   - sub bullet is not an item\n"
+            "3. Check sessions\n4) Rename session\n\n"
+            "```\n9. inside a code fence is not an item\n```\n\n"
+            "# Next Section\n5. outside the block is not counted\n"
+        )
+        m = load_plugin()
+        assert m.count_toolkit_items(soul.read_text()) == 4, m.count_toolkit_items(soul.read_text())
+
+        ctx = Ctx(settings={"toolkit_file": str(soul)})
+        m.register(ctx)
+        m.on_session_open(session_id="s1", platform="desktop", reason="create")
+        assert "all 4 items" in ctx.calls[-1][2] and "X/4" in ctx.calls[-1][2], ctx.calls[-1]
+
+        # no block in the file -> fallback setting
+        empty = Path(td) / "empty.md"
+        empty.write_text("# Just a heading\n")
+        ctx2 = Ctx(settings={"toolkit_file": str(empty), "items": 6})
+        m2 = load_plugin()
+        m2.register(ctx2)
+        m2.on_session_open(session_id="s1", platform="desktop", reason="create")
+        assert "all 6 items" in ctx2.calls[-1][2], ctx2.calls[-1]
+    print("ok  toolkit_block_count_and_fallback")
+
+
 if __name__ == "__main__":
     test_injects_on_fresh_desktop_session()
     test_skips_reused_and_non_create()
     test_source_and_platform_filters()
     test_settings_reminder_items_surfaces_enabled()
+    test_toolkit_block_count_and_fallback()
     test_refused_injection_logged_not_raised()
     print("ALL PASS")

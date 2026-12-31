@@ -7,7 +7,9 @@ The message is committed to the session, so it shows in the chat like a user tur
 Settings live in config.yaml under ``plugins.entries.session-starter.settings``:
 
     reminder        str   the message text; "{items}" is replaced by the count below
-    items           int   how many toolkit items the reminder names (default 9)
+    toolkit_file    str   file whose Session Start Toolkit block is counted (default:
+                          <HERMES_HOME>/SOUL.md)
+    items           int   fallback count when toolkit_file has no numbered items (default 9)
     surfaces        list  created_source values that get the reminder
                           (default ["desktop", "tui", "cli"])
     skip_platforms  list  platform values that never get it (default ["kanban"])
@@ -24,10 +26,12 @@ writes one line to ``~/.hermes/logs/session-starter.log``.
 from __future__ import annotations
 
 import logging
+import os
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Dict, Optional
 
 log = logging.getLogger("session-starter")
 
@@ -45,6 +49,60 @@ _CTX = None
 _GET: Callable[[str, Any], Any] = lambda key, default=None: default
 
 
+def _default_toolkit_file() -> Path:
+    home = os.environ.get("HERMES_HOME")
+    base = Path(home).expanduser() if home else Path.home() / ".hermes"
+    return base / "SOUL.md"
+
+
+def count_toolkit_items(text: str) -> int:
+    """Count numbered items in the "Session Start Toolkit" block of a markdown file.
+
+    Starts at the heading whose text contains "Session Start Toolkit", counts top-level
+    numbered lines ("1. ...", "2) ...") until the next markdown heading of any level.
+    Fenced code blocks are ignored. Returns 0 when no such block exists.
+    """
+    lines = text.splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        m = re.match(r"^(#{1,6})\s+(.*)$", line)
+        if m and "session start toolkit" in m.group(2).lower():
+            start = i + 1
+            break
+    if start is None:
+        return 0
+    count = 0
+    in_fence = False
+    for line in lines[start:]:
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if re.match(r"^#{1,6}\s+", line):
+            break
+        if re.match(r"^\s*\d+[.)]\s+\S", line):
+            count += 1
+    return count
+
+
+def _resolve_items(fallback: int) -> int:
+    """Item count from the toolkit block; the configured fallback when it cannot be read."""
+    raw = _GET("toolkit_file", "")
+    path: Optional[Path]
+    if isinstance(raw, str) and raw.strip():
+        path = Path(raw).expanduser()
+    else:
+        path = _default_toolkit_file()
+    try:
+        n = count_toolkit_items(path.read_text(encoding="utf-8"))
+        if n > 0:
+            return n
+    except Exception:
+        pass
+    return fallback
+
+
 def _settings() -> Dict[str, Any]:
     def _list(key: str, default):
         val = _GET(key, list(default))
@@ -59,6 +117,7 @@ def _settings() -> Dict[str, Any]:
     items = _GET("items", DEFAULT_ITEMS)
     if not isinstance(items, int) or isinstance(items, bool) or items < 1:
         items = DEFAULT_ITEMS
+    items = _resolve_items(items)
     enabled = _GET("enabled", True)
     return {
         "enabled": enabled if isinstance(enabled, bool) else True,

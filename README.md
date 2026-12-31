@@ -63,13 +63,19 @@ plugins:
       allow_gateway_injection: true
       settings:
         enabled: true
-        items: 9
+        toolkit_file: "/home/you/.hermes/SOUL.md"   # default: <HERMES_HOME>/SOUL.md
+        items: 9                                    # fallback only
         reminder: "Run the Session Start Toolkit before you answer — all {items} items. Reply in one line: toolkit loaded X/{items}."
         surfaces: [desktop, tui, cli]   # created_source values that get the reminder
         skip_platforms: [kanban]        # platform values that never get it
 ```
 
-`{items}` in `reminder` is replaced with the `items` number.
+`{items}` in `reminder` is replaced by the number of numbered items in the
+**Session Start Toolkit** block of `toolkit_file` (default `<HERMES_HOME>/SOUL.md`). The block
+starts at the heading that contains `Session Start Toolkit` and runs to the next heading; lines
+like `1. ...` or `2) ...` are counted, fenced code blocks are ignored. If the file or block is
+missing, the `items` setting (default 9) is used. Edit the toolkit block and the count follows on
+the next new session — no config change needed.
 
 ## When it fires
 
