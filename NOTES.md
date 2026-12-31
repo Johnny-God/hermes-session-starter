@@ -7,6 +7,11 @@ a finding gets believed and built on — never do it.
 
 ## Log
 
-- 2026-12-31 11:23 ET — `FINDING:` project scaffolded by project-forge (type `script`). Entry point
-  `Hermes-Session-Starter.py` is a stub; `AGENTS.md` `What` section is unfilled.
-- 2026-12-31 11:23 ET — `RULE:` Public Hermes plugin: injects a Session Start Toolkit reminder into each new local chat
+- 2026-12-31 11:23 ET — `FINDING:` project scaffolded by project-forge (type `script`).
+- 2026-12-31 11:30 ET — `FINDING:` public plugin built: `plugin/session-starter/` (v1.0.0, reminder
+  only, settings via `plugins.entries.session-starter.settings`), installer `Hermes-Session-Starter.py`,
+  `soul-toolkit-template.md`, `LICENSE` (MIT), `README.md`, `tests/test_plugin.py`.
+- 2026-12-31 11:30 ET — `RULE:` `allow_gateway_injection: true` is required for `ctx.inject_message`;
+  without it the host returns False silently (same failure as the private plugin, found the hard way).
+- 2026-12-31 11:30 ET — `TRAP:` do not run the installer on this VM — it would overwrite the live
+  private `session-starter` (which also does the Mnemosyne seed recall).

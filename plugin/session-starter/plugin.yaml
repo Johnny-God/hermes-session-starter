@@ -1,0 +1,5 @@
+name: session-starter
+version: 1.0.0
+description: Inject a "Run the Session Start Toolkit" reminder as the first user message of every new local chat session (desktop, TUI, CLI).
+provides_hooks:
+  - on_session_open
