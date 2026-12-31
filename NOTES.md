@@ -15,3 +15,7 @@ a finding gets believed and built on — never do it.
   without it the host returns False silently (same failure as the private plugin, found the hard way).
 - 2026-12-31 11:30 ET — `TRAP:` do not run the installer on this VM — it would overwrite the live
   private `session-starter` (which also does the Mnemosyne seed recall).
+- 2026-12-31 11:45 ET — `FIX:` item count read from the SOUL.md "Session Start Toolkit" block
+  (heading to next heading); `items` setting is a fallback.
+- 2026-12-31 11:50 ET — `FINDING:` published public at https://github.com/Johnny-God/hermes-session-starter
+  (remote main == local HEAD verified).
