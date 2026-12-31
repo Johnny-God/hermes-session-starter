@@ -9,17 +9,13 @@ the first user message of every new local chat session (desktop, TUI, CLI). It s
 `SOUL.md` toolkit template and an installer. Standalone: no memory backend, no third-party imports.
 
 ## Running
-Use `/usr/bin/python3`, not a bare `python3`: on this VM the bare name resolves to the Hermes
-venv. `scripts/check_all.sh` pins the same interpreter.
+Use `python3` (3.9+); the plugin has no third-party dependencies.
 
 ```bash
 python3 tests/test_plugin.py          # plugin self-check (ALL PASS)
+python3 Hermes-Session-Starter.py install
 python3 Hermes-Session-Starter.py status
 ```
-Install on another machine: copy `plugin/session-starter/` into `<HERMES_HOME>/plugins/`, enable
-it, set `plugins.entries.session-starter.allow_gateway_injection: true`, restart the gateway.
-**Do not run the installer on this VM** — the live `session-starter` there is the private merged
-plugin with the Mnemosyne seed recall; this repo is the public reminder-only version.
 
 ## Key files
 - `plugin/session-starter/__init__.py` — the plugin (on_session_open hook, settings, routing)

@@ -31,8 +31,8 @@ holds the steps.
 ### Option A — installer script
 
 ```bash
-git clone https://github.com/<you>/Hermes-Session-Starter.git
-cd Hermes-Session-Starter
+git clone https://github.com/Johnny-God/hermes-session-starter.git
+cd hermes-session-starter
 python3 Hermes-Session-Starter.py install
 hermes gateway restart
 ```
