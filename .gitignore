@@ -1,0 +1,14 @@
+logs/
+state/
+data/
+*.jsonl
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+# secrets never enter the repo
+.env
+*.pem
+*.key
+keys.json

@@ -1,0 +1,17 @@
+{
+  "name": "Hermes-Session-Starter",
+  "slug": "hermes-session-starter",
+  "type": "script",
+  "lang": "python",
+  "entry": "Hermes-Session-Starter.py",
+  "source_entry": "Hermes-Session-Starter.py",
+  "port": null,
+  "endpoint": null,
+  "created": "2026-12-31 11:23 ET",
+  "alias": true,
+  "vault": true,
+  "registered": false,
+  "unit": null,
+  "built": false,
+  "github": null
+}
